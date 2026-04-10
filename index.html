@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vape Shop</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #0088cc;
+            --green: #4CAF50;
+            --text: #eee;
+            --border: #333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 140px; /* Место под меню и кнопку */
+        }
+
+        h1 { text-align: center; color: var(--accent); font-size: 20px; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;}
+
+        /* Переключение страниц */
+        .page { display: none; padding: 15px; }
+        .page.active { display: block; }
+
+        .section-title {
+            background: #222;
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-top: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .brand-group {
+            color: #888;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 15px 0 5px 5px;
+            text-transform: uppercase;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 12px 15px;
+            margin-bottom: 2px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .item-info { flex: 1; }
+        .item-name { font-size: 14px; font-weight: 500; display: block; }
+
+        .price-tag {
+            color: var(--green);
+            font-weight: bold;
+            margin: 0 15px;
+            font-size: 14px;
+        }
+
+        .add-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: transform 0.2s ease;
+        }
+        .add-btn:active { transform: scale(0.9); }
+
+        /* Профиль */
+        .stats-container {
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+        }
+        .stat-val { font-size: 24px; font-weight: 800; color: var(--green); display: block; }
+        .stat-label { color: #888; font-size: 12px; text-transform: uppercase; }
+
+        /* Кнопки внизу */
+        .bottom-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .order-btn-box {
+            padding: 10px 15px;
+            display: none; /* Появится при добавлении товара */
+        }
+
+        .order-btn {
+            background: var(--green);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+        .order-btn:active { transform: scale(0.98); }
+
+        .nav-bar {
+            height: 65px;
+            background: #1a1a1a;
+            display: flex;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item.active { color: var(--accent); }
+        .nav-item span { margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- МАГАЗИН -->
+    <div id="shop-page" class="page active">
+        <h1>VAPE SHOP</h1>
+
+        <!-- РАЗДЕЛ: ЖИЖА -->
+        <div class="section-title" id="section-zhizha">Жижа</div>
+        <div id="zhizha-list" class="product-list">
+            <div class="brand-group">YUMMY</div>
+            <div class="item"><span class="item-name">Гуава киви</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('YUMMY: Гуава киви', 17)">+</button></div>
+            <div class="item"><span class="item-name">Пина колада</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('YUMMY: Пина колада', 17)">+</button></div>
+            <div class="item"><span class="item-name">Манго маракуйя</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('YUMMY: Манго маракуйя', 17)">+</button></div>
+
+            <div class="brand-group">ЗЛОЙ МОНАХ</div>
+            <div class="item"><span class="item-name">Малина ежевика</span><span class="price-tag">20р</span><button class="add-btn" onclick="addToCart('Злой Монах: Малина ежевика', 20)">+</button></div>
+
+            <div class="brand-group">PODONKI V1</div>
+            <div class="item"><span class="item-name">Смородиновый лимонад</span><span class="price-tag">15р</span><button class="add-btn" onclick="addToCart('Podonki V1: Лимонад', 15)">+</button></div>
+            <div class="item"><span class="item-name">Малиновый лимонад лед</span><span class="price-tag">15р</span><button class="add-btn" onclick="addToCart('Podonki V1: Малина лед', 15)">+</button></div>
+
+            <div class="brand-group">PODONKI PODGON</div>
+            <div class="item"><span class="item-name">Лимонные черви</span><span class="price-tag">15р</span><button class="add-btn" onclick="addToCart('Podonki Podg
+on: Черви', 15)">+</button></div>
+            <div class="item"><span class="item-name">Апельсин</span><span class="price-tag">15р</span><button class="add-btn" onclick="addToCart('Podonki Podgon: Апельсин', 15)">+</button></div>
+
+            <div class="brand-group">ANNIMA LOVE</div>
+            <div class="item"><span class="item-name">Гранатовый коктейль</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Annima Love: Гранат', 17)">+</button></div>
+            <div class="item"><span class="item-name">Кислый цитрусовый сок</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Annima Love: Цитрус', 17)">+</button></div>
+
+            <div class="brand-group">MAD & СУИЦИД V2</div>
+            <div class="item"><span class="item-name">Энергетик ананас</span><span class="price-tag">20р</span><button class="add-btn" onclick="addToCart('MAD: Энергетик', 20)">+</button></div>
+            <div class="item"><span class="item-name">Садовая смородина лед</span><span class="price-tag">20р</span><button class="add-btn" onclick="addToCart('MAD: Смородина', 20)">+</button></div>
+            <div class="item"><span class="item-name">Черешня яблоко</span><span class="price-tag">20р</span><button class="add-btn" onclick="addToCart('MAD: Черешня', 20)">+</button></div>
+            <div class="item"><span class="item-name">Малиновый йогурт</span><span class="price-tag">20р</span><button class="add-btn" onclick="addToCart('MAD: Малина йогурт', 20)">+</button></div>
+            <div class="item"><span class="item-name">Ягодный йогурт</span><span class="price-tag">20р</span><button class="add-btn" onclick="addToCart('MAD: Ягодный йогурт', 20)">+</button></div>
+
+            <div class="brand-group">CATS DOTA</div>
+            <div class="item"><span class="item-name">Тик так апельсин вишня</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Dota: Тик-так', 17)">+</button></div>
+            <div class="item"><span class="item-name">Зеленый чай с малиной</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Dota: Чай малина', 17)">+</button></div>
+            <div class="item"><span class="item-name">Яблочный сидр</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Dota: Сидр', 17)">+</button></div>
+
+            <div class="brand-group">CATS WILL EXTRA</div>
+            <div class="item"><span class="item-name">Виноград апельсин</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Will Extra: Виноград', 17)">+</button></div>
+            <div class="item"><span class="item-name">Морошка скитлс лимон</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Will Extra: Морошка', 17)">+</button></div>
+            <div class="item"><span class="item-name">Кислый мандарин скитлс</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Will Extra: Мандарин', 17)">+</button></div>
+
+            <div class="brand-group">CATS WILL SALT</div>
+            <div class="item"><span class="item-name">Лимон имбирь малина</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Will Salt: Лимон-имбирь', 17)">+</button></div>
+
+            <div class="brand-group">CATS WILL MALASIAN</div>
+            <div class="item"><span class="item-name">Цитрусовый циклон</span><span class="price-tag">17р</span><button class="add-btn" onclick="addToCart('Cats Will Malasian: Циклон', 17)">+</button></div>
+</div>
+
+        <!-- РАЗДЕЛ: РАСХОДНИКИ -->
+        <div class="section-title" id="section-rashodniki">Расходники</div>
+        <div id="rashodniki-list" class="product-list">
+            <div class="item"><span class="item-name">Картридж XROS 0.4 ом</span><span class="price-tag">12р</span><button class="add-btn" onclick="addToCart('XROS 0.4', 12)">+</button></div>
+            <div class="item"><span class="item-name">Картридж XROS 0.6 ом</span><span class="price-tag">12р</span><button class="add-btn" onclick="addToCart('XROS 0.6', 12)">+</button></div>
+            <div class="item"><span class="item-name">Картридж Ватруха (V.Thru)</span><span class="price-tag">13р</span><button class="add-btn" onclick="addToCart('V.Thru', 13)">+</button></div>
+            <div class="item"><span class="item-name">Испаритель Aegis Hero 0.4</span><span class="price-tag">12р</span><button class="add-btn" onclick="addToCart('Hero 0.4', 12)">+</button></div>
+        </div>
+
+        <!-- РАЗДЕЛ: ПОДЫ -->
+        <div class="section-title" id="section-pody">Поды</div>
+        <div id="pody-list" class="product-list">
+            <div class="item"><span class="item-name">Geekvape Aegis HERO H45</span><span class="price-tag">110р</span><button class="add-btn" onclick="addToCart('Aegis H45', 110)">+</button></div>
+            <div class="item"><span class="item-name">Geekvape Aegis BOOST 3</span><span class="price-tag">120р</span><button class="add-btn" onclick="addToCart('Aegis Boost 3', 120)">+</button></div>
+            
+            <div class="brand-group">ОДНОРАЗКИ</div>
+            <div class="item"><span class="item-name">Elfbar Moonnight 40k</span><span class="price-tag">40р</span><button class="add-btn" onclick="addToCart('Elfbar 40k', 40)">+</button></div>
+            <div class="item"><span class="item-name">GTMBAR Turbo 30k</span><span class="price-tag">40р</span><button class="add-btn" onclick="addToCart('GTMBAR 30k', 40)">+</button></div>
+        </div>
+    </div>
+
+    <!-- ПРОФИЛЬ -->
+    <div id="profile-page" class="page">
+        <h1>Профиль</h1>
+        <div class="stats-container">
+            <div class="stat-card">
+                <span class="stat-label">Всего заказов</span>
+                <span class="stat-val" id="profile-count">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Сумма всех покупок</span>
+                <span class="stat-val" id="profile-sum">0 р</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- КОНТРОЛЛЕРЫ ВНИЗУ -->
+    <div class="bottom-controls">
+        <!-- Кнопка оформления заказа (появляется при добавлении товара) -->
+        <div class="order-btn-box" id="order-box">
+            <button class="order-btn" onclick="sendOrder()">
+                <span>Оформить заказ</span>
+                <span id="cart-total">0р</span>
+            </button>
+        </div>
+        <!-- Нижняя навигация -->
+        <div class="nav-bar">
+            <div class="nav-item active" id="nav-shop" onclick="switchPage('shop')">
+                <span>МАГАЗИН</span>
+            </div>
+            <div class="nav-item" id="nav-profile" onclick="switchPage('profile')">
+                <span>ПРОФИЛЬ</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let cart = [];
+        let total = 0;
+
+        // Загрузка статистики из localStorage
+        let historyCount = parseInt(localStorage.getItem('vape_orders_count')) || 0;
+        let historySum = parseInt(localStorage.getItem('vape_total_spent')) || 0;
+
+        function
+updateProfileUI() {
+            document.getElementById('profile-count').innerText = historyCount;
+            document.getElementById('profile-sum').innerText = historySum + ' р';
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            total += price;
+            
+            document.getElementById('order-box').style.display = 'block';
+            document.getElementById('cart-total').innerText = total + 'р';
+            
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        }
+
+        function switchPage(page) {
+            // Скрываем все страницы
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // Скрываем кнопку заказа, если это профиль
+            document.getElementById('order-box').style.display = 'none';
+            // Убираем подсветку с кнопок навигации
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            // Показываем нужную страницу и кнопку навигации
+            if (page === 'shop') {
+                document.getElementById('shop-page').classList.add('active');
+                document.getElementById('nav-shop').classList.add('active');
+                if (cart.length > 0) document.getElementById('order-box').style.display = 'block';
+            } else {
+                document.getElementById('profile-page').classList.add('active');
+                document.getElementById('nav-profile').classList.add('active');
+                updateProfileUI();
+            }
+        }
+
+        function sendOrder() {
+            if (cart.length === 0) return;
+
+            // Обновляем статистику
+            historyCount++;
+            historySum += total;
+            localStorage.setItem('vape_orders_count', historyCount);
+            localStorage.setItem('vape_total_spent', historySum);
+
+            let text = "Новый заказ:\n\n";
+            cart.forEach((item, i) => {
+                text += `${i+1}. ${item.name} - ${item.price}р\n`;
+            });
+            text += `\n💰 Итого: ${total}р`;
+
+            // Отправка данных через WebApp (если работает в Telegram)
+            try { tg.sendData(text); } catch (e) { console.error("Error sending data via WebApp:", e); }
+            
+            // Перенаправление на ваш Telegram для отправки сообщения
+            // Убедитесь, что @premtyt1 - это ваш рабочий ник
+            window.location.href = `https://t.me/premtyt1?text=${encodeURIComponent(text)}`;
+        }
+
+        // Инициализация при загрузке
+        updateProfileUI();
+    </script>
+</body>
+</html>
